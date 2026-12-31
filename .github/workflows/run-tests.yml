@@ -50,6 +50,10 @@ jobs:
 
       - name: Install dependencies
         run: |
+          # Laravel 10 and 11 no longer get security fixes, and Composer refuses to
+          # install versions with published advisories. The package still supports
+          # them, so the CI keeps testing them with that check turned off.
+          if [ "${{ matrix.laravel }}" != "12.*" ]; then composer config audit.block-insecure false; fi
           composer require "laravel/framework:${{ matrix.laravel }}" "orchestra/testbench:${{ matrix.testbench }}" --no-interaction --no-update
           composer update --${{ matrix.stability }} --prefer-dist --no-interaction
 
